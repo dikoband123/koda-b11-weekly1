@@ -215,7 +215,6 @@ async function show() {
             await choiceMenu(menu.hampers);
             break;
           case "7":
-            // Sesuaikan dengan properti menu yang tepat jika berbeda dari hampers
             await choiceMenu(menu.hampers);
             break;
           case "8":
