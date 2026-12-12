@@ -7,7 +7,7 @@ const url = "https://raw.githubusercontent.com/dikoband123/koda-b11-weekly1/main
 async function loadMenu() {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`HTTP error! Status: ${response.status}`);
+    throw new Error("Gagal mengambil menu. Status: " + response.status);
   }
   return response.json();
 }
@@ -45,14 +45,6 @@ function categoryMenu() {
   console.log();
 }
 
-function findMenuItem(items, selectedId, callback) {
-  const selected = items.find(function (item) {
-    return String(item.id) === selectedId;
-  });
-
-  callback(selected);
-}
-
 async function choiceMenu(items) {
   console.log("==== Pilihan Menu ====");
   console.log();
@@ -69,15 +61,40 @@ async function choiceMenu(items) {
     return;
   }
 
-  findMenuItem(items, choice.trim(), function (selected) {
-    if (!selected) {
-      console.log("Pilihan tidak valid.");
-      return;
-    }
-
-    cart.push(selected);
-    console.log(`"${selected.name.trim()}" ditambah ke keranjang!`);
+  const selected = items.find(function (item) {
+    return String(item.id) === choice.trim();
   });
+  if (!selected) {
+    console.log("Pilihan tidak valid.");
+    return;
+  }
+
+  const qty = Number(await inpt.question("Pilih berapa jumlahnya: "));
+  if (!Number.isInteger(qty) || qty <= 0) {
+    console.log("Jumlah harus berupa angka lebih dari 0");
+    return;
+  }
+
+  const existingItem = cart.find(function (item) {
+    return item.id === selected.id;
+  });
+
+  if (existingItem) {
+    existingItem.quantity += qty; 
+    existingItem.subtotal = existingItem.price * existingItem.quantity;
+  } else {
+    cart.push({
+      id: selected.id,
+      name: selected.name,
+      price: selected.price,
+      quantity: qty,
+      subtotal: selected.price * qty,
+    });
+  }
+
+  console.log(
+    `"${selected.name.trim()}" (x${qty}) ditambah ke keranjang!`
+  );
 }
 
 async function show(menu) {
@@ -127,13 +144,16 @@ async function show(menu) {
       case "2": {
         console.log("\n===== Keranjang =====");
         if (cart.length === 0) {
-          console.log("Keranjang masih kosong.\n");
+          console.log("Keranjang masih kosong.");
+          console.log();
         } else {
           let total = 0;
           for (let i = 0; i < cart.length; i++) {
             const item = cart[i];
-            console.log(`${i + 1}. ${item.name.trim()} - Rp.${item.price.toLocaleString("id-ID")}`);
-            total += item.price;
+            console.log(
+              `${i + 1}. ${item.name.trim()} - Rp.${item.price.toLocaleString("id-ID")} x${item.quantity} (Rp.${item.subtotal.toLocaleString("id-ID")})`
+            );
+            total += item.subtotal;
           }
           console.log(`Total: Rp.${total.toLocaleString("id-ID")}\n`);
         }
@@ -158,20 +178,34 @@ async function show(menu) {
 
       case "4": {
         if (cart.length === 0) {
+          console.log();
           console.log(
             "Keranjang masih kosong. Tidak ada transaksi yang dapat diproses.\n"
           );
         } else {
           let total = 0;
           for (let i = 0; i < cart.length; i++) {
-            total += cart[i].price;
+            total += cart[i].subtotal;
+          }
+
+          const confirmation = (
+            await inpt.question(
+              `Total pembayaran Rp.${total.toLocaleString("id-ID")}. Apakah Anda yakin ingin membayar? (y/n): `
+            )
+          ).trim().toLowerCase();
+
+          if (confirmation !== "y" && confirmation !== "ya") {
+            console.log("Pembayaran dibatalkan.\n");
+            break;
           }
           history.push({
-            itemName: cart.map((item) => item.name.trim()).join(", "),
+            itemName: cart
+              .map((item) => `${item.name.trim()} x${item.quantity}`)
+              .join(", "),
             total: total,
           });
           cart = [];
-          console.log(`Checkout berhasil. Total: Rp.${total.toLocaleString("id-ID")}\n`);
+          console.log(`Checkout berhasil. Total: Rp.${total.toLocaleString("id-ID")}`);
         }
         break;
       }
@@ -183,7 +217,8 @@ async function show(menu) {
       }
 
       default: {
-        console.log("Pilihan tidak ada.\n");
+        console.log("Pilihan tidak ada.");
+        console.log();
         break;
       }
     }
