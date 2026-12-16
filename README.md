@@ -9,7 +9,7 @@ flowchart TD
     cekResponseOk@{ shape: diamond, label: "Response.ok"}
     tampilkanGagalMuat@{ shape: rect, label: "Gagal memuat aplikasi" }
     tutupReadline@{ shape: rect, label: "Tutup readline"}
-    keluarDenganGagal@{ shape: circle, label: "Keluar dengan status gagal" }
+    keluarDenganGagal@{ shape: dbl-circ, label: "Keluar dengan status gagal" }
     ubahResponsMenjadiMenu@{ shape: rect, label: "Ubah respons menjadi menu" }
     tampilkanMenuUtama@{ shape: rect, label: "Tampilkan menu utama" }
     inputPilihanUtama@{ shape: lean-r, label: "Masukkan pilihan 1-5" }
@@ -106,5 +106,4 @@ flowchart TD
 
     cekPilihanUtama -- "Pilihan lain" --> tampilkanPilihanTidakAda
     tampilkanPilihanTidakAda --> tampilkanMenuUtama
-
 ```

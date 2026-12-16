@@ -1,0 +1,23 @@
+{
+  "name": "weekly2",
+  "version": "1.0.0",
+  "description": "Continuing from weekly 1, but incorporating elements from the weekly 2 material",
+  "keywords": [
+    "weekly2"
+  ],
+  "homepage": "https://github.com/dikoband123/koda-b11-weekly1#readme",
+  "bugs": {
+    "url": "https://github.com/dikoband123/koda-b11-weekly1/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dikoband123/koda-b11-weekly1.git"
+  },
+  "license": "ISC",
+  "author": "Wahyu Diko Alfandy",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
